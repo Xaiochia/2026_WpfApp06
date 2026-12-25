@@ -35,49 +35,65 @@
         <!-- 中央主內容區 (左側區塊 + 中央分隔線 + 右側圖表區塊) -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="400" MinWidth="250"/>
-                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="380" MinWidth="250"/>
+                <ColumnDefinition Width="5"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <!-- 左側背景油品資料清單區 -->
-            <Border Grid.Row="1" Grid.Column="0" Margin="4" BorderBrush="#FFD32F2F" BorderThickness="1">
-                <TextBox x:Name="ContentTextBox" Background="LightBlue" FontSize="14" FontFamily="Consolas" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" Padding="6"/>
+            <Border Grid.Row="1" Grid.Column="0" Margin="6,6,2,6" BorderBrush="#FFD32F2F" BorderThickness="1">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="原始資料檢視 (JSON)" Background="#FFE3F2FD" Padding="8,4" FontWeight="Bold" FontSize="13" Foreground="#FF0D47A1"/>
+                    <TextBox x:Name="ContentTextBox" Background="#FFF8FBFF" FontSize="13" FontFamily="Consolas" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" Padding="6" BorderThickness="0"/>
+                </DockPanel>
             </Border>
 
             <!-- 中間分隔線 -->
             <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="LightGray"/>
 
-            <!-- 右側圖表區塊 -->
-            <Grid Grid.Row="1" Grid.Column="2" Margin="4">
+            <!-- 右側圖表與控制區塊 -->
+            <Grid Grid.Column="2" Margin="2,6,6,6">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- 新增：圖表類型選擇區 -->
-                <GroupBox Grid.Row="0" Header="選擇圖表呈現類型" FontSize="14" FontWeight="Bold" BorderBrush="#FF1976D2" Padding="6" Margin="0,0,0,6">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton Content="直條圖 (Column)" Tag="Column" IsChecked="True" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="8,2,18,2"/>
-                        <RadioButton Content="折線圖 (Line)" Tag="Line" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,2,18,2"/>
-                        <RadioButton Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,2,18,2"/>
-                        <RadioButton Content="散佈圖 (Scatter)" Tag="Scatter" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,2,18,2"/>
-                    </StackPanel>
-                </GroupBox>
+                <!-- 頂部控制列：資料分類篩選 + 圖表類型選擇 -->
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 新增：油品型別篩選 -->
+                    <GroupBox Grid.Column="0" Header="篩選油品型別" FontSize="14" FontWeight="Bold" BorderBrush="#FF1976D2" Padding="6" Margin="0,0,6,0">
+                        <ComboBox x:Name="CategoryComboBox" Width="180" Height="28" FontSize="13" FontWeight="Normal" VerticalContentAlignment="Center" SelectionChanged="CategoryComboBox_SelectionChanged"/>
+                    </GroupBox>
+
+                    <!-- 圖表類型選擇區 -->
+                    <GroupBox Grid.Column="1" Header="選擇圖表呈現類型" FontSize="14" FontWeight="Bold" BorderBrush="#FF1976D2" Padding="6">
+                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton Content="直條圖 (Column)" Tag="Column" IsChecked="True" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="8,4,16,4" Checked="ChartType_Checked"/>
+                            <RadioButton Content="折線圖 (Line)" Tag="Line" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,4,16,4" Checked="ChartType_Checked"/>
+                            <RadioButton Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,4,16,4" Checked="ChartType_Checked"/>
+                            <RadioButton Content="散佈圖 (Scatter)" Tag="Scatter" GroupName="ChartTypeGroup" FontSize="13" FontWeight="Normal" Margin="0,4,8,4" Checked="ChartType_Checked"/>
+                        </WrapPanel>
+                    </GroupBox>
+                </Grid>
 
                 <!-- LiveCharts 圖表 -->
-                <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="0,0,0,6">
-                    <lvc:CartesianChart x:Name="AqiChart" LegendLocation="Top" Hoverable="True" Margin="6">
+                <Border Grid.Row="1" BorderBrush="#FFBDBDBD" BorderThickness="1" Margin="0,0,0,6" Background="White">
+                    <lvc:CartesianChart x:Name="OilChart" LegendLocation="Top" Hoverable="True" Margin="10">
                         <lvc:CartesianChart.AxisX>
-                            <lvc:Axis Title="測站" FontSize="14">
+                            <lvc:Axis x:Name="ChartAxisX" Title="產品名稱" FontSize="14" LabelsRotation="15">
                                 <lvc:Axis.Separator>
                                     <lvc:Separator Step="1" IsEnabled="False"/>
                                 </lvc:Axis.Separator>
                             </lvc:Axis>
                         </lvc:CartesianChart.AxisX>
                         <lvc:CartesianChart.AxisY>
-                            <lvc:Axis Title="數值" FontSize="14" MinValue="0"/>
+                            <lvc:Axis x:Name="ChartAxisY" Title="數值" FontSize="14" MinValue="0"/>
                         </lvc:CartesianChart.AxisY>
                     </lvc:CartesianChart>
                 </Border>
